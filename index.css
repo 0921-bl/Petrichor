@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+/* 字体：Tailwind 的 font-sans 读 --font-sans。这里让它指向 --app-font（美化 → 字体里选的字体），
+   这样各 App 根节点上的 font-sans 也会跟着换字体，而不是被写死成系统字体。 */
+@theme {
+  --font-sans: var(--app-font, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji");
+}
+
+/* 输入框不要被自己的默认宽度（size=20）撑出容器：安卓 Chrome 上 flex / 卡片里的输入框会溢出屏幕。
+   百分比 max-width 会让它在 min-content 计算里按 0 处理，父级就不会被撑宽。 */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not([type='file']),
+textarea,
+select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Lock viewport auto-zoom on iOS Safari input/textarea focus */
+@media screen and (-webkit-min-device-pixel-ratio: 0) {
+  select,
+  textarea,
+  input {
+    font-size: 16px !important;
+  }
+}
+
+
+/* 桌面编辑模式：图标抖动 */
+@keyframes icon-jiggle {
+  0% { transform: rotate(-1.8deg); }
+  50% { transform: rotate(1.8deg); }
+  100% { transform: rotate(-1.8deg); }
+}
+.icon-jiggle {
+  animation: icon-jiggle 0.26s ease-in-out infinite;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ── 音乐 app ── */
+@keyframes music-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes music-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes music-pop { from { opacity: 0; transform: scale(0.92) translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes music-page-in { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes music-eq { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+.music-sheet-up { animation: music-sheet-up 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+.music-fade { animation: music-fade 0.2s ease-out; }
+.music-pop { animation: music-pop 0.18s ease-out; transform-origin: top right; }
+.music-page-in { animation: music-page-in 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+.music-eq-bar { transform-origin: bottom; animation: music-eq 0.9s ease-in-out infinite; }
+.music-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.3); outline: none; }
+.music-range::-webkit-slider-thumb { -webkit-appearance: none; width: 0; height: 0; }
+
+/* 防止横滑 / 下拉时整页被浏览器带着上下晃（iOS 回弹） */
+html, body { overscroll-behavior: none; }
+/* 兜底：任何页面横向溢出都不要把整页拖着横向滚动（商城页被拖偏的问题） */
+html, body, #root { max-width: 100%; overflow-x: hidden; }
+
+/* 聊天气泡：长按用来调出快捷操作，不要触发系统的「拷贝 / 选择 / 存储图片」气泡 */
+.message .msg-bubble,
+.message .msg-bubble *,
+.message .wx-card,
+.message .wx-card * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
